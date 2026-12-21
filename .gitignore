@@ -17,3 +17,6 @@ wheels/
 
 # env
 .env
+
+# runtime uploads
+uploads/

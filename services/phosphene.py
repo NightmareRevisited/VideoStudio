@@ -9,6 +9,13 @@ load_dotenv()
 
 BASE_URL = os.getenv("PHOSPHENE_URL", "http://127.0.0.1:8198")
 
+PHOSPHENE_OUTPUTS_DIR = Path(
+    os.getenv(
+        "PHOSPHENE_OUTPUTS_DIR",
+        str(Path.home() / "Library" / "Application Support" / "Phosphene" / "outputs"),
+    )
+).expanduser()
+
 
 def generate_video(
     image, prompt, width=768, height=448, duration=5, quality="balanced", seed=-1
@@ -22,8 +29,10 @@ def generate_video(
 
     payload = {
         "engine": "h3",
-        "mode": "i2v",
-        "image": str(image),
+        "mode": "t2v",
+        # H3 uses `image` in i2v as the first frame; pass the upload as a
+        # reference picture so sheets guide the subject instead of appearing.
+        "h3_reference": str(image),
         "prompt": prompt,
         "width": width,
         "height": height,

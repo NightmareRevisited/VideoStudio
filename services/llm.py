@@ -5,14 +5,19 @@ from openai import OpenAI
 
 load_dotenv()
 
-client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url=os.getenv(
-        "DEEPSEEK_BASE_URL",
-        "https://api.deepseek.com",
-    ),
-    timeout=60,
-)
+def _get_client():
+    api_key = os.getenv("DEEPSEEK_API_KEY")
+    if not api_key:
+        raise RuntimeError("DEEPSEEK_API_KEY is not set")
+
+    return OpenAI(
+        api_key=api_key,
+        base_url=os.getenv(
+            "DEEPSEEK_BASE_URL",
+            "https://api.deepseek.com",
+        ),
+        timeout=60,
+    )
 
 SYSTEM_PROMPT = """
 You are a professional AI video prompt engineer
@@ -36,7 +41,7 @@ Rules:
 
 
 def optimize_prompt(prompt: str, duration: int = 5):
-    response = client.chat.completions.create(
+    response = _get_client().chat.completions.create(
         model=os.getenv(
             "DEEPSEEK_MODEL",
             "deepseek-flash",

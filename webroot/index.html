@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Local AI Video Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="header">
+        <h1>Local AI Video Studio</h1>
+        <p>DeepSeek + Phosphene + Apple MLX</p>
+      </header>
+
+      <main class="layout">
+        <section class="card">
+          <div class="field">
+            <label for="image-input">参考图片</label>
+            <label class="upload" :class="{ 'has-image': imagePreview }">
+              <input
+                id="image-input"
+                type="file"
+                accept="image/*"
+                @change="onImageChange"
+              />
+              <img v-if="imagePreview" :src="imagePreview" alt="参考图片预览" />
+              <span v-else class="upload-hint">点击选择图片</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="prompt">中文 Prompt</label>
+            <textarea
+              id="prompt"
+              v-model="form.prompt"
+              rows="5"
+              placeholder="描述你想要生成的视频画面..."
+            ></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="duration">视频时长（秒）</label>
+              <select id="duration" v-model.number="form.duration">
+                <option v-for="d in durations" :key="d" :value="d">{{ d }}</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="resolution">分辨率</label>
+              <select id="resolution" v-model="form.resolution">
+                <option v-for="r in resolutions" :key="r" :value="r">{{ r }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" step="1" v-model.number="form.seed" />
+          </div>
+
+          <p v-if="formError" class="error">{{ formError }}</p>
+
+          <button class="primary" :disabled="running" @click="generate">
+            {{ running ? '生成中...' : '生成视频' }}
+          </button>
+        </section>
+
+        <section class="card">
+          <div class="field">
+            <label for="enhanced">DeepSeek 优化后的 Prompt</label>
+            <textarea
+              id="enhanced"
+              class="enhanced"
+              rows="8"
+              readonly
+              :value="task.enhanced_prompt"
+              placeholder="优化结果将在这里显示"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label>任务状态</label>
+            <div class="status" :class="statusClass">
+              {{ task.message || '等待提交' }}
+            </div>
+            <pre v-if="task.error" class="error">{{ task.error }}</pre>
+          </div>
+
+          <div class="field">
+            <label>生成结果</label>
+            <video
+              v-if="videoUrl"
+              :src="videoUrl"
+              controls
+              playsinline
+            ></video>
+            <div v-else class="video-placeholder">尚无生成结果</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="vendor/vue.global.prod.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
